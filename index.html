@@ -126,11 +126,135 @@ for (let i = 0; i < FLOOR_Y.length; i++) {
   scene.add(p2);
 }
 
+
+// ---------------- team characters ----------------
+const TEAM = [
+  { n: 'Katha',       s: 'active',  f: 0, x: -0.55, z: -1.55, r: 0.6 },
+  { n: 'MindForge',   s: 'active',  f: 0, x:  0.62, z: -1.62, r: -0.6 },
+  { n: 'Brain Byte',  s: 'active',  f: 0, x: -2.55, z: -1.10, r: 1.5708 },
+  { n: 'Insaniyat',   s: 'idle',    f: 1, x: -2.55, z: -1.15, r: 1.5708 },
+  { n: 'QA',          s: 'active',  f: 1, x:  2.55, z: -1.15, r: -1.5708 },
+  { n: 'Upload guard',s: 'active',  f: 1, x:  2.55, z:  1.05, r: -1.5708 },
+  { n: 'Voice',       s: 'active',  f: 2, x: -2.55, z: -1.15, r: 1.5708 },
+  { n: 'Script',      s: 'active',  f: 2, x:  2.55, z: -1.15, r: -1.5708 },
+  { n: '3D build',    s: 'blocked', f: 2, x:  2.55, z:  1.05, r: -1.5708 },
+  { n: 'Numbers',     s: 'active',  f: 3, x: -2.55, z: -1.15, r: 1.5708 },
+  { n: 'Trends',      s: 'idle',    f: 3, x: -2.55, z:  1.05, r: 1.5708 },
+  { n: '6 agents',    s: 'active',  f: 3, x:  2.55, z: -1.15, r: -1.5708 },
+  { n: 'Editor',      s: 'active',  f: 3, x:  2.55, z:  1.05, r: -1.5708 }
+];
+const STATUS_COLOR = { active: '#35c26a', idle: '#9aa0a6', blocked: '#e8a33d' };
+const SHIRTS = [0x4a6fa5, 0x8a5a44, 0x4f7d5a, 0x6b5b95, 0x9a6a4f, 0x3f6f8a, 0x7a5c3e, 0x556b7a,
+                0x8a4f5a, 0x466a5a, 0x5c5f8a, 0x7a6a4a, 0x4f7a6a];
+const FLOORS = [0.45, 2.95, 5.45, 7.95];
+
+function makeLabel(name, status) {
+  const c = document.createElement('canvas');
+  const w = 256, h = 96; c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  g.fillStyle = 'rgba(22,20,18,0.72)';
+  const r = 18;
+  g.beginPath();
+  g.moveTo(r, 8); g.lineTo(w - r, 8); g.quadraticCurveTo(w - 8, 8, w - 8, 8 + r);
+  g.lineTo(w - 8, h - 8 - r); g.quadraticCurveTo(w - 8, h - 8, w - r, h - 8);
+  g.lineTo(r, h - 8); g.quadraticCurveTo(8, h - 8, 8, h - 8 - r);
+  g.lineTo(8, 8 + r); g.quadraticCurveTo(8, 8, r, 8); g.fill();
+  g.beginPath(); g.arc(34, h / 2, 10, 0, 6.2832);
+  g.fillStyle = STATUS_COLOR[status] || '#9aa0a6'; g.fill();
+  g.fillStyle = '#fff'; g.font = '600 34px ui-sans-serif, system-ui, sans-serif';
+  g.textBaseline = 'middle'; g.fillText(name, 56, h / 2 + 1);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0 });
+  const sp = new THREE.Sprite(mat);
+  sp.scale.set(0.95, 0.36, 1);
+  return sp;
+}
+
+function buildTeam() {
+  const grp = new THREE.Group();
+  const labels = [];
+  const matCache = {};
+  const mat = (col, rough) => {
+    const k = col + '_' + rough;
+    if (!matCache[k]) matCache[k] = new THREE.MeshStandardMaterial({ color: col, roughness: rough, metalness: 0.05 });
+    return matCache[k];
+  };
+  const woodM = mat(0x6a4a30, 0.7);
+  const metalM = mat(0x3b3f45, 0.45);
+  const screenM = new THREE.MeshStandardMaterial({ color: 0x1b2530, roughness: 0.25, emissive: 0x2a4a66, emissiveIntensity: 0.55 });
+  const skin = [0xd8b08c, 0xc99a72, 0xe3bf9c, 0xb98a63];
+
+  const box = (w, h, d, m, x, y, z) => {
+    const g = new THREE.BoxGeometry(w, h, d);
+    const o = new THREE.Mesh(g, m);
+    o.position.set(x, y, z);
+    return o;
+  };
+
+  TEAM.forEach((p, i) => {
+    const y0 = FLOORS[p.f];
+    const c = new THREE.Group();
+    c.position.set(p.x, y0, p.z);
+    c.rotation.y = p.r;
+
+    // desk
+    c.add(box(1.30, 0.05, 0.62, woodM, 0, 0.74, 0));
+    c.add(box(1.16, 0.70, 0.06, woodM, 0, 0.37, -0.24));
+    c.add(box(0.06, 0.72, 0.56, metalM, -0.58, 0.36, 0));
+    c.add(box(0.06, 0.72, 0.56, metalM, 0.58, 0.36, 0));
+    // monitor
+    c.add(box(0.52, 0.32, 0.03, screenM, 0, 1.02, -0.16));
+    c.add(box(0.06, 0.16, 0.06, metalM, 0, 0.86, -0.16));
+    c.add(box(0.24, 0.02, 0.14, metalM, 0, 0.79, -0.16));
+    // chair
+    c.add(box(0.46, 0.05, 0.44, metalM, 0, 0.45, 0.46));
+    c.add(box(0.46, 0.44, 0.05, metalM, 0, 0.67, 0.68));
+    c.add(box(0.05, 0.45, 0.05, metalM, 0, 0.22, 0.46));
+    // person (seated)
+    const shirt = mat(SHIRTS[i % SHIRTS.length], 0.85);
+    const skinM = mat(skin[i % skin.length], 0.7);
+    c.add(box(0.40, 0.20, 0.26, mat(0x2b3240, 0.85), 0, 0.50, 0.44)); // thighs
+    c.add(box(0.40, 0.52, 0.24, shirt, 0, 0.82, 0.50));                // torso
+    c.add(box(0.10, 0.34, 0.12, shirt, -0.25, 0.86, 0.42));            // arms
+    c.add(box(0.10, 0.34, 0.12, shirt, 0.25, 0.86, 0.42));
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.115, 10, 8), skinM);
+    head.position.set(0, 1.16, 0.50); c.add(head);
+    c.add(box(0.06, 0.10, 0.06, skinM, 0, 1.06, 0.50));                // neck
+
+    const lab = makeLabel(p.n, p.s);
+    lab.position.set(0, 1.52, 0.50);
+    c.add(lab);
+    labels.push(lab);
+
+    grp.add(c);
+  });
+  scene.add(grp);
+  return labels;
+}
+const teamLabels = buildTeam();
+
+function updateLabels() {
+  for (let i = 0; i < teamLabels.length; i++) {
+    const sp = teamLabels[i];
+    const d = sp.getWorldPosition(new THREE.Vector3()).distanceTo(camera.position);
+    const o = Math.max(0, Math.min(1, (7.0 - d) / 3.2));
+    sp.material.opacity = o;
+    sp.visible = o > 0.02;
+  }
+}
+
 // ---------------- player state ----------------
 const EYE = 1.65, RADIUS = 0.28, STEP = 0.36;
 const GROUND_Y = 0.15;
-const player = { x: 0, z: 9.0, feet: GROUND_Y, vy: 0 };
-let yaw = 0, pitch = -0.05;
+const SPAWN = new URLSearchParams(location.search).get('spawn');
+const spawnTable = {
+  inside: [0, 0.45, 1.6], lobby: [0, 0.45, -1.0],
+  f1: [-2.6, 2.95, 1.7], f2: [2.6, 5.45, 1.7], f3: [-2.6, 7.95, 1.7]
+};
+const st = spawnTable[SPAWN] || null;
+const player = st ? { x: st[0], z: st[2], feet: st[1], vy: 0 } : { x: 0, z: 9.0, feet: GROUND_Y, vy: 0 };
+let yaw = st ? (st[0] < -1 ? -1.5708 : (st[0] > 1 ? 1.5708 : 0)) : 0, pitch = -0.05;
 const vel = new THREE.Vector2(0, 0);
 let boxes = [];
 let ready = false;
@@ -317,6 +441,7 @@ function tick() {
     Math.sin(pitch),
     -Math.cos(yaw) * Math.cos(pitch)
   );
+  updateLabels();
   camera.lookAt(camera.position.x + dir.x, camera.position.y + dir.y, camera.position.z + dir.z);
 
   renderer.render(scene, camera);
