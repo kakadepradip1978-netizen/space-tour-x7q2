@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.om.spacetour",
+      "sha256_cert_fingerprints": [
+        "00:3C:B8:53:D8:CB:DA:BB:F2:E6:3F:38:C0:DA:8E:75:B8:30:3D:A2:66:53:02:D6:A1:51:C6:92:35:67:6A:59"
+      ]
+    }
+  }
+]
