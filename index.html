@@ -107,7 +107,7 @@ const draco = new DRACOLoader();
 draco.setDecoderPath('https://unpkg.com/three@0.161.0/examples/jsm/libs/draco/');
 const gltfLoader = new GLTFLoader();
 gltfLoader.setDRACOLoader(draco);
-gltfLoader.load('tour3.glb', (gltf) => {
+gltfLoader.load('tour4.glb', (gltf) => {
   const root = gltf.scene;
   root.traverse((o) => {
     if (o.isMesh) {
