@@ -118,12 +118,15 @@ scene.add(amb);
 // interior lights: one warm lamp per floor so rooms read as rooms
 const FLOOR_Y = [0.45, 2.95, 5.45, 7.95];
 for (let i = 0; i < FLOOR_Y.length; i++) {
-  const p = new THREE.PointLight(0xffd7a8, 9.0, 7.5, 2);
-  p.position.set(0, FLOOR_Y[i] + 2.15, 0);
+  const p = new THREE.PointLight(0xffd7a8, 16.0, 9.0, 2);
+  p.position.set(0, FLOOR_Y[i] + 2.1, 0);
   scene.add(p);
-  const p2 = new THREE.PointLight(0xffe0bc, 5.0, 5.0, 2);
-  p2.position.set(0, FLOOR_Y[i] + 1.9, 2.0);
-  scene.add(p2);
+  const pl = new THREE.PointLight(0xffe4c4, 12.0, 7.5, 2);
+  pl.position.set(-2.6, FLOOR_Y[i] + 2.1, 0);
+  scene.add(pl);
+  const pr = new THREE.PointLight(0xffe4c4, 12.0, 7.5, 2);
+  pr.position.set(2.6, FLOOR_Y[i] + 2.1, 0);
+  scene.add(pr);
 }
 
 
@@ -150,7 +153,10 @@ const FLOORS = [0.45, 2.95, 5.45, 7.95];
 
 function makeLabel(name, status) {
   const c = document.createElement('canvas');
-  const w = 256, h = 96; c.width = w; c.height = h;
+  const probe = document.createElement('canvas').getContext('2d');
+  probe.font = '600 34px ui-sans-serif, system-ui, sans-serif';
+  const tw = Math.ceil(probe.measureText(name).width);
+  const w = Math.max(180, tw + 96), h = 96; c.width = w; c.height = h;
   const g = c.getContext('2d');
   g.fillStyle = 'rgba(22,20,18,0.72)';
   const r = 18;
@@ -167,7 +173,7 @@ function makeLabel(name, status) {
   tex.colorSpace = THREE.SRGBColorSpace;
   const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0 });
   const sp = new THREE.Sprite(mat);
-  sp.scale.set(0.95, 0.36, 1);
+  sp.scale.set(0.95 * (w / 256), 0.36, 1);
   return sp;
 }
 
@@ -249,8 +255,8 @@ const EYE = 1.65, RADIUS = 0.28, STEP = 0.36;
 const GROUND_Y = 0.15;
 const SPAWN = new URLSearchParams(location.search).get('spawn');
 const spawnTable = {
-  inside: [0, 0.45, 1.6], lobby: [0, 0.45, -1.0],
-  f1: [-2.6, 2.95, 1.7], f2: [2.6, 5.45, 1.7], f3: [-2.6, 7.95, 1.7]
+  inside: [0, 0.45, 1.9], lobby: [0, 0.45, 1.9],
+  f1: [-2.6, 2.95, 1.75], f2: [2.6, 5.45, 1.75], f3: [-2.6, 7.95, 1.75]
 };
 const st = spawnTable[SPAWN] || null;
 const player = st ? { x: st[0], z: st[2], feet: st[1], vy: 0 } : { x: 0, z: 9.0, feet: GROUND_Y, vy: 0 };
