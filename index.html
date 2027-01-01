@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#e8c9a8" />
+<title>Space building</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e8c9a8; }
+  #app { position: fixed; inset: 0; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #loading {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    font: 500 15px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #4a3a2a; background: #e8c9a8; transition: opacity .45s ease; z-index: 5;
+  }
+  #loading.hide { opacity: 0; pointer-events: none; }
+  #fs {
+    position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px));
+    width: 42px; height: 42px; border: 1px solid rgba(0,0,0,.12); border-radius: 12px;
+    background: rgba(255,255,255,.9); color: #1d1d22; font-size: 17px; line-height: 1;
+    display: flex; align-items: center; justify-content: center; z-index: 6; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="loading">Load ho raha hai…</div>
+<button id="fs" aria-label="Fullscreen" title="Fullscreen">⛶</button>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.161.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.161.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const app = document.getElementById('app');
+const loading = document.getElementById('loading');
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+app.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xb9c6d8, 45, 165);
+
+// warm golden-hour sky gradient
+const sky = new THREE.Mesh(
+  new THREE.SphereGeometry(400, 24, 16),
+  new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false,
+    uniforms: {
+      top: { value: new THREE.Color(0x6f8fc4) },
+      mid: { value: new THREE.Color(0xf3cfa6) },
+      bot: { value: new THREE.Color(0xe0a878) }
+    },
+    vertexShader: 'varying float vY; void main(){ vY = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: 'varying float vY; uniform vec3 top; uniform vec3 mid; uniform vec3 bot;' +
+      'void main(){ float t = clamp(vY*0.5+0.5, 0.0, 1.0);' +
+      ' vec3 c = t < 0.5 ? mix(bot, mid, t*2.0) : mix(mid, top, (t-0.5)*2.0);' +
+      ' gl_FragColor = vec4(c, 1.0); }'
+  })
+);
+scene.add(sky);
+
+const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 500);
+camera.position.set(13, 9.5, 20);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 4.2, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 6;
+controls.maxDistance = 60;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.enablePan = false;
+controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_ROTATE };
+
+// lights: low warm sun + cool sky fill
+const sun = new THREE.DirectionalLight(0xffa860, 2.6);
+sun.position.set(-18, 7, -12);
+scene.add(sun);
+const hemi = new THREE.HemisphereLight(0xbcd2f0, 0x6b6250, 0.85);
+scene.add(hemi);
+const amb = new THREE.AmbientLight(0xffffff, 0.18);
+scene.add(amb);
+
+const draco = new DRACOLoader();
+draco.setDecoderPath('https://unpkg.com/three@0.161.0/examples/jsm/libs/draco/');
+const gltfLoader = new GLTFLoader();
+gltfLoader.setDRACOLoader(draco);
+gltfLoader.load('tour.glb', (gltf) => {
+  const root = gltf.scene;
+  root.traverse((o) => {
+    if (o.isMesh) {
+      o.frustumCulled = true;
+      const m = o.material;
+      if (m) { m.envMapIntensity = 0.7; if (m.transparent && m.opacity === 1) m.transparent = false; }
+    }
+  });
+  scene.add(root);
+  loading.classList.add('hide');
+  setTimeout(() => loading.remove(), 600);
+}, undefined, (err) => {
+  loading.textContent = 'Scene load nahi hui';
+  console.error(err);
+});
+
+document.getElementById('fs').addEventListener('click', () => {
+  const d = document;
+  const el = d.documentElement;
+  if (d.fullscreenElement || d.webkitFullscreenElement) {
+    (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+    return;
+  }
+  const go = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (go) go.call(el);
+});
+
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', () => setTimeout(resize, 250));
+
+renderer.setAnimationLoop(() => {
+  controls.update();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
