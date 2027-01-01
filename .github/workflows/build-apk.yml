@@ -61,14 +61,23 @@ jobs:
             "retainedBundles": []
           }
           JSON
-      - uses: android-actions/setup-android@v3
-      - name: Install SDK packages
-        run: sdkmanager --install "platforms;android-34" "build-tools;34.0.0" > /dev/null && echo sdk-ok
+      - name: Install Android SDK
+        run: |
+          set -e
+          SDK="$HOME/android-sdk"
+          mkdir -p "$SDK/cmdline-tools"
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O /tmp/cmdtools.zip
+          unzip -q /tmp/cmdtools.zip -d "$SDK/cmdline-tools"
+          mv "$SDK/cmdline-tools/cmdline-tools" "$SDK/cmdline-tools/latest"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" --licenses > /dev/null || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" "platform-tools" "platforms;android-34" "build-tools;34.0.0" > /dev/null
+          echo "SDK=$SDK" >> $GITHUB_ENV
+          ls "$SDK" 
       - name: Configure bubblewrap
         run: |
           mkdir -p ~/.bubblewrap
           JDK_HOME=$(dirname $(dirname $(readlink -f $(which java))))
-          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          SDK="${SDK:-${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}}"
           echo "jdk=$JDK_HOME sdk=$SDK"; ls "$SDK" | head
           echo "{\"jdkPath\":\"$JDK_HOME\",\"androidSdkPath\":\"$SDK\"}" > ~/.bubblewrap/config.json
           cat ~/.bubblewrap/config.json
