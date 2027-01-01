@@ -62,7 +62,9 @@ jobs:
         run: |
           mkdir -p ~/.bubblewrap
           JDK_HOME=$(dirname $(dirname $(readlink -f $(which java))))
-          echo "{\"jdkPath\":\"$JDK_HOME\",\"androidSdkPath\":\"$ANDROID_HOME\"}" > ~/.bubblewrap/config.json
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          echo "jdk=$JDK_HOME sdk=$SDK"
+          echo "{\"jdkPath\":\"$JDK_HOME\",\"androidSdkPath\":\"$SDK\"}" > ~/.bubblewrap/config.json
           cat ~/.bubblewrap/config.json
       - name: Build APK
         env:
