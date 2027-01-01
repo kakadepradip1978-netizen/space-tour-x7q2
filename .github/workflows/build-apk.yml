@@ -9,22 +9,14 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/googlechromelabs/bubblewrap:latest
+      options: --user root
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-      - uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-      - name: Install bubblewrap
-        run: npm install -g @bubblewrap/cli
       - name: Keystore
         run: |
-          keytool -genkeypair -v -keystore android.keystore -alias android -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Om Kakade, OU=Dev, O=SpaceTour, L=Akola, ST=MH, C=IN" \
-            -storepass spacetour2027 -keypass spacetour2027
+          base64 -d signing/om-spacetour.keystore.b64 > android.keystore
           keytool -list -v -keystore android.keystore -alias android -storepass spacetour2027 | grep -i sha256
       - name: Write twa manifest
         run: |
@@ -61,44 +53,18 @@ jobs:
             "retainedBundles": []
           }
           JSON
-      - name: Install Android SDK
-        run: |
-          set -e
-          SDK="$HOME/android-sdk"
-          mkdir -p "$SDK/cmdline-tools"
-          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O /tmp/cmdtools.zip
-          unzip -q /tmp/cmdtools.zip -d "$SDK/cmdline-tools"
-          mv "$SDK/cmdline-tools/cmdline-tools" "$SDK/cmdline-tools/latest"
-          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" --licenses > /dev/null || true
-          "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" "platform-tools" "platforms;android-34" "build-tools;34.0.0" > /dev/null
-          sudo mkdir -p /usr/local/lib/android
-          sudo mv "$SDK" /usr/local/lib/android/sdk
-          SDK=/usr/local/lib/android/sdk
-          ln -sfn "$SDK/cmdline-tools/latest" "$SDK/tools"
-          echo "SDK=$SDK" >> $GITHUB_ENV
-          echo "ANDROID_HOME=$SDK" >> $GITHUB_ENV
-          echo "ANDROID_SDK_ROOT=$SDK" >> $GITHUB_ENV
-          ls "$SDK" 
-      - name: Configure bubblewrap
-        run: |
-          mkdir -p ~/.bubblewrap
-          JDK_HOME=$(dirname $(dirname $(readlink -f $(which java))))
-          SDK="${SDK:-${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}}"
-          echo "jdk=$JDK_HOME sdk=$SDK"; ls "$SDK" | head
-          echo "{\"jdkPath\":\"$JDK_HOME\",\"androidSdkPath\":\"$SDK\"}" > ~/.bubblewrap/config.json
-          cat ~/.bubblewrap/config.json
       - name: Build APK
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: spacetour2027
           BUBBLEWRAP_KEY_PASSWORD: spacetour2027
-        run: yes | bubblewrap build --skipPwaValidation
+        run: |
+          which bubblewrap || npm install -g @bubblewrap/cli
+          yes | bubblewrap build --skipPwaValidation
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: apk
-          path: |
-            app-release-signed.apk
-            android.keystore
+          path: app-release-signed.apk
       - name: Release
         uses: softprops/action-gh-release@v2
         with:
