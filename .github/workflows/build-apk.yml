@@ -61,12 +61,15 @@ jobs:
             "retainedBundles": []
           }
           JSON
+      - uses: android-actions/setup-android@v3
+      - name: Install SDK packages
+        run: sdkmanager --install "platforms;android-34" "build-tools;34.0.0" > /dev/null && echo sdk-ok
       - name: Configure bubblewrap
         run: |
           mkdir -p ~/.bubblewrap
           JDK_HOME=$(dirname $(dirname $(readlink -f $(which java))))
           SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
-          echo "jdk=$JDK_HOME sdk=$SDK"
+          echo "jdk=$JDK_HOME sdk=$SDK"; ls "$SDK" | head
           echo "{\"jdkPath\":\"$JDK_HOME\",\"androidSdkPath\":\"$SDK\"}" > ~/.bubblewrap/config.json
           cat ~/.bubblewrap/config.json
       - name: Build APK
