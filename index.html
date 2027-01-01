@@ -52,7 +52,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.25;
 app.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
@@ -91,12 +91,12 @@ controls.enablePan = false;
 controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_ROTATE };
 
 // lights: low warm sun + cool sky fill
-const sun = new THREE.DirectionalLight(0xffa860, 2.6);
+const sun = new THREE.DirectionalLight(0xffc890, 3.6);
 sun.position.set(-18, 7, -12);
 scene.add(sun);
-const hemi = new THREE.HemisphereLight(0xbcd2f0, 0x6b6250, 0.85);
+const hemi = new THREE.HemisphereLight(0xcfe0f7, 0x7a7060, 1.55);
 scene.add(hemi);
-const amb = new THREE.AmbientLight(0xffffff, 0.18);
+const amb = new THREE.AmbientLight(0xfff3e2, 0.35);
 scene.add(amb);
 
 const draco = new DRACOLoader();
