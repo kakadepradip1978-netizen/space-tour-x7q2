@@ -58,11 +58,17 @@ jobs:
             "retainedBundles": []
           }
           JSON
+      - name: Configure bubblewrap
+        run: |
+          mkdir -p ~/.bubblewrap
+          JDK_HOME=$(dirname $(dirname $(readlink -f $(which java))))
+          echo "{\"jdkPath\":\"$JDK_HOME\",\"androidSdkPath\":\"$ANDROID_HOME\"}" > ~/.bubblewrap/config.json
+          cat ~/.bubblewrap/config.json
       - name: Build APK
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: spacetour2027
           BUBBLEWRAP_KEY_PASSWORD: spacetour2027
-        run: bubblewrap build --skipPwaValidation
+        run: yes | bubblewrap build --skipPwaValidation
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
