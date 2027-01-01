@@ -125,7 +125,7 @@ for (let i = 0; i < FLOOR_Y.length; i++) {
 // ---------------- player state ----------------
 const EYE = 1.65, RADIUS = 0.28, STEP = 0.36;
 const GROUND_Y = 0.15;
-const player = { x: 0, z: 10.5, feet: GROUND_Y, vy: 0 };
+const player = { x: 0, z: 9.0, feet: GROUND_Y, vy: 0 };
 let yaw = 0, pitch = -0.05;
 const vel = new THREE.Vector2(0, 0);
 let boxes = [];
@@ -267,6 +267,8 @@ function resolve() {
 // ---------------- loop ----------------
 const clock = new THREE.Clock();
 function tick() {
+  try {
+  window.__dbg.frames++;
   const dt = Math.min(clock.getDelta(), 0.05);
 
   let ix = 0, iz = 0;
@@ -308,7 +310,9 @@ function tick() {
   camera.lookAt(camera.position.x + dir.x, camera.position.y + dir.y, camera.position.z + dir.z);
 
   renderer.render(scene, camera);
+  } catch (e) { window.__dbg.err = String(e && e.stack || e); }
 }
+window.__dbg = { get pos(){ return [player.x.toFixed(2), player.feet.toFixed(2), player.z.toFixed(2)]; }, frames: 0, err: null };
 renderer.setAnimationLoop(tick);
 
 document.getElementById('fs').addEventListener('click', () => {
