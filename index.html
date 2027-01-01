@@ -56,7 +56,7 @@ renderer.toneMappingExposure = 1.25;
 app.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xb9c6d8, 45, 165);
+scene.fog = new THREE.Fog(0xe0c3a0, 60, 230);
 
 // warm golden-hour sky gradient
 const sky = new THREE.Mesh(
@@ -103,7 +103,7 @@ const draco = new DRACOLoader();
 draco.setDecoderPath('https://unpkg.com/three@0.161.0/examples/jsm/libs/draco/');
 const gltfLoader = new GLTFLoader();
 gltfLoader.setDRACOLoader(draco);
-gltfLoader.load('tour2.glb', (gltf) => {
+gltfLoader.load('tour3.glb', (gltf) => {
   const root = gltf.scene;
   root.traverse((o) => {
     if (o.isMesh) {
