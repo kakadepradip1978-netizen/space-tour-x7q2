@@ -94,9 +94,13 @@ controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_ROTATE };
 const sun = new THREE.DirectionalLight(0xffc890, 3.6);
 sun.position.set(-18, 7, -12);
 scene.add(sun);
-const hemi = new THREE.HemisphereLight(0xcfe0f7, 0x7a7060, 1.55);
+// warm fill from the camera side so the shaded facade keeps its cream tone
+const fill = new THREE.DirectionalLight(0xffe6c4, 1.45);
+fill.position.set(16, 10, 22);
+scene.add(fill);
+const hemi = new THREE.HemisphereLight(0xcfe0f7, 0x8a7f6c, 1.7);
 scene.add(hemi);
-const amb = new THREE.AmbientLight(0xfff3e2, 0.35);
+const amb = new THREE.AmbientLight(0xfff3e2, 0.55);
 scene.add(amb);
 
 const draco = new DRACOLoader();
