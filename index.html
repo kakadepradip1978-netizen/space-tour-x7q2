@@ -240,9 +240,9 @@ function buildTeam() {
 }
 
 // interior ceilings (the exported slabs read black from below)
-const ceilMat = new THREE.MeshStandardMaterial({ color: 0xece2d2, roughness: 0.95, metalness: 0.0 });
+const ceilMat = new THREE.MeshStandardMaterial({ color: 0xf0e7d8, roughness: 0.95, metalness: 0.0, emissive: 0x2a2620, emissiveIntensity: 1.0, side: THREE.DoubleSide });
 for (let i = 0; i < FLOOR_Y.length; i++) {
-  const g = new THREE.PlaneGeometry(7.5, 4.5);
+  const g = new THREE.PlaneGeometry(8.0, 5.0);
   const m = new THREE.Mesh(g, ceilMat);
   m.rotation.x = Math.PI / 2;
   m.position.set(0, FLOOR_Y[i] + 2.44, 0);
@@ -270,8 +270,9 @@ const spawnTable = {
   f1: [-2.6, 2.95, 1.75], f2: [2.6, 5.45, 1.75], f3: [-2.6, 7.95, 1.75]
 };
 const st = spawnTable[SPAWN] || null;
+const LOOKUP = new URLSearchParams(location.search).get('look') === 'up';
 const player = st ? { x: st[0], z: st[2], feet: st[1], vy: 0 } : { x: 0, z: 9.0, feet: GROUND_Y, vy: 0 };
-let yaw = st ? (st[0] < -1 ? -1.5708 : (st[0] > 1 ? 1.5708 : 0)) : 0, pitch = -0.05;
+let yaw = st ? (st[0] < -1 ? -1.5708 : (st[0] > 1 ? 1.5708 : 0)) : 0, pitch = LOOKUP ? 0.95 : -0.05;
 const vel = new THREE.Vector2(0, 0);
 let boxes = [];
 let ready = false;
