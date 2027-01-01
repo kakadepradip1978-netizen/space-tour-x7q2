@@ -1,0 +1,78 @@
+name: Build APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Install bubblewrap
+        run: npm install -g @bubblewrap/cli
+      - name: Keystore
+        run: |
+          keytool -genkeypair -v -keystore android.keystore -alias android -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Om Kakade, OU=Dev, O=SpaceTour, L=Akola, ST=MH, C=IN" \
+            -storepass spacetour2027 -keypass spacetour2027
+          keytool -list -v -keystore android.keystore -alias android -storepass spacetour2027 | grep -i sha256
+      - name: Write twa manifest
+        run: |
+          cat > twa-manifest.json <<'JSON'
+          {
+            "packageId": "com.om.spacetour",
+            "host": "kakadepradip1978-netizen.github.io",
+            "name": "Space Tour",
+            "launcherName": "Space Tour",
+            "display": "fullscreen",
+            "themeColor": "#e8c9a8",
+            "navigationColor": "#e8c9a8",
+            "navigationColorDark": "#000000",
+            "navigationDividerColor": "#e8c9a8",
+            "backgroundColor": "#e8c9a8",
+            "enableNotifications": false,
+            "startUrl": "/space-tour-x7q2/?v=12",
+            "iconUrl": "https://kakadepradip1978-netizen.github.io/space-tour-x7q2/icon-512.png",
+            "maskableIconUrl": "https://kakadepradip1978-netizen.github.io/space-tour-x7q2/icon-512.png",
+            "appVersionName": "1.0.0",
+            "appVersionCode": 1,
+            "signingKey": { "path": "./android.keystore", "alias": "android" },
+            "generatorApp": "bubblewrap-cli",
+            "webManifestUrl": "https://kakadepradip1978-netizen.github.io/space-tour-x7q2/manifest.json",
+            "fallbackType": "customtabs",
+            "features": {},
+            "isChromeOSOnly": false,
+            "isMetaQuest": false,
+            "fullScopeUrl": "https://kakadepradip1978-netizen.github.io/space-tour-x7q2/",
+            "minSdkVersion": 21,
+            "orientation": "any",
+            "fingerprints": [],
+            "additionalTrustedOrigins": [],
+            "retainedBundles": []
+          }
+          JSON
+      - name: Build APK
+        env:
+          BUBBLEWRAP_KEYSTORE_PASSWORD: spacetour2027
+          BUBBLEWRAP_KEY_PASSWORD: spacetour2027
+        run: bubblewrap build --skipPwaValidation
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: |
+            app-release-signed.apk
+            android.keystore
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Space Tour APK v1.0.${{ github.run_number }}
+          files: app-release-signed.apk
