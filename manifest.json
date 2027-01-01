@@ -1,0 +1,15 @@
+{
+  "name": "Space Building Tour",
+  "short_name": "Space Tour",
+  "description": "Walk through the four-floor building and its garden in first person.",
+  "start_url": "./?v=12",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#e8c9a8",
+  "theme_color": "#e8c9a8",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
