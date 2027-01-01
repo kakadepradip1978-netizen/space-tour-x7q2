@@ -238,6 +238,17 @@ function buildTeam() {
   scene.add(grp);
   return labels;
 }
+
+// interior ceilings (the exported slabs read black from below)
+const ceilMat = new THREE.MeshStandardMaterial({ color: 0xece2d2, roughness: 0.95, metalness: 0.0 });
+for (let i = 0; i < FLOOR_Y.length; i++) {
+  const g = new THREE.PlaneGeometry(7.5, 4.5);
+  const m = new THREE.Mesh(g, ceilMat);
+  m.rotation.x = Math.PI / 2;
+  m.position.set(0, FLOOR_Y[i] + 2.44, 0);
+  scene.add(m);
+}
+
 const teamLabels = buildTeam();
 
 function updateLabels() {
